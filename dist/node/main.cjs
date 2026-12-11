@@ -369,9 +369,6 @@ var Editor = class {
   #selection_mask;
   #slider;
   #toggle_check;
-  #resize_observer;
-  #width;
-  #height;
   #destroyed = false;
   #history = {
     "undo_states": [],
@@ -417,23 +414,8 @@ var Editor = class {
     this.#wrapper = document.createElement("div");
     this.#wrapper.classList.add("infill-editor-wrapper");
     this.#parent_element.appendChild(this.#wrapper);
-    this.#width = width;
-    this.#height = height;
     this.#wrapper.style.width = width;
     this.#wrapper.style.height = height;
-    this.#resize_observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.contentBoxSize) return;
-        const contentBoxSize = entry.contentBoxSize[0];
-        const width2 = entry.contentRect.width;
-        if (width2 < 620) {
-          this.#wrapper.style.height = `calc(${this.#height} * 0.7)`;
-        } else {
-          this.#wrapper.style.height = this.#height;
-        }
-      }
-    });
-    this.#resize_observer.observe(this.#wrapper);
     this.#nav = document.createElement("div");
     this.#nav.classList.add("infill-editor-nav");
     this.#wrapper.appendChild(this.#nav);
@@ -922,11 +904,7 @@ var Editor = class {
     }
     let mapped_pos = this.#map_cursor_pos(cursor);
     if (mapped_pos === void 0) {
-      if (this.#editor.contains(e.target)) {
-        this.#selection?.discard();
-        this.#selection = null;
-      }
-      return;
+      mapped_pos = this.#input.value.length;
     }
     if (this.#last_click + 300 > Date.now() && this.#last_click_pos === mapped_pos) {
       if (e.pointerType === "mouse") this.#select_word();
@@ -1025,12 +1003,15 @@ var Editor = class {
       this.#wrapper.classList.add("hide-cursor");
       window.setTimeout(() => this.#wrapper.classList.remove("hide-cursor"), 10);
       const cursor = cursor_pos_from_point(this.#text_display, e.clientX, e.clientY)?.global;
-      if (cursor !== void 0 && this.#input.value.length > 0) this.#selection?.set_end(cursor);
+      if (cursor !== void 0 && this.#input.value.length > 0) {
+        this.#selection?.set_end(cursor);
+      }
       if (cursor !== void 0) {
         let mapped_pos = this.#map_cursor_pos(cursor);
-        if (mapped_pos !== void 0) {
-          this.set_cursor(mapped_pos);
+        if (mapped_pos === void 0) {
+          mapped_pos = this.#input.value.length;
         }
+        this.set_cursor(mapped_pos);
       } else if (this.#selection && this.#selection.visible) {
         this.set_cursor(this.#last_valid_cursor_pos);
       } else {
@@ -1619,8 +1600,6 @@ var Editor = class {
     this.#update_markdown_render();
   }
   resize(width, height) {
-    this.#width = width;
-    this.#height = height;
     this.#wrapper.style.width = width;
     this.#wrapper.style.height = height;
   }
@@ -1630,7 +1609,6 @@ var Editor = class {
   destory() {
     if (this.#destroyed) return;
     this.#destroyed = true;
-    this.#resize_observer.disconnect();
     for (const registered_event_listener of this.#registered_event_listeners) {
       registered_event_listener.targ.removeEventListener(registered_event_listener.type, registered_event_listener.listener);
     }

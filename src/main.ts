@@ -896,11 +896,7 @@ export class Editor {
         let mapped_pos = this.#map_cursor_pos(cursor);
 
         if(mapped_pos === undefined) {
-            if(this.#editor.contains(e.target)) {
-                this.#selection?.discard();
-                this.#selection = null;
-            }
-            return;
+            mapped_pos = this.#input.value.length;
         }
 
         // Detect double clicking
@@ -1023,7 +1019,7 @@ export class Editor {
             this.#mouse_down = false;
             return;
         }
-
+        
         if(this.#mouse_down) {
             if(this.#anchor_pos[0] !== undefined && this.#anchor_pos[1] !== undefined && !(this.#selection && this.#selection.visible)) {
                 const dist = (e.clientX - this.#anchor_pos[0])**2 + (e.clientY - this.#anchor_pos[1])**2;
@@ -1040,16 +1036,22 @@ export class Editor {
 
             const cursor = cursor_pos_from_point(this.#text_display, e.clientX, e.clientY)?.global;
 
-            if(cursor !== undefined && this.#input.value.length > 0 /* Make sure we can't select the placeholder */) this.#selection?.set_end(cursor);
+            if(cursor !== undefined && this.#input.value.length > 0 /* Make sure we can't select the placeholder */) {
+                this.#selection?.set_end(cursor);
+            }
 
             // Always move the position
             if(cursor !== undefined) {
                 let mapped_pos = this.#map_cursor_pos(cursor);
 
-                if(mapped_pos !== undefined) {
-                    //console.log("CLICK: ", cursor, " => ", mapped_pos, this.#last_parse.char_map);
-                    this.set_cursor(mapped_pos);
+                if(mapped_pos === undefined) {
+                    
+                    mapped_pos = this.#input.value.length;
                 }
+
+                //console.log("CLICK: ", cursor, " => ", mapped_pos, this.#last_parse.char_map);
+
+                this.set_cursor(mapped_pos);
 
             } else if(this.#selection && this.#selection.visible) {
                 this.set_cursor(this.#last_valid_cursor_pos);

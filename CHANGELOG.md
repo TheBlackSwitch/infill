@@ -1,4 +1,4 @@
-Oop forgor somashing
+Ayy another bug fixed
 
 ### Changes
--  Removed the auto height resizing when the editor is too narrow
+-  You couldn't focus on the empty editor clicking at some specific positions
