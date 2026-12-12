@@ -612,7 +612,7 @@ export class Editor {
     #editor_had_focus: boolean = false;
 
     // Register if the editor is focused just before it will lose focus due to clicking on the toggle
-    #register_focus= () => {
+    #register_focus = () => {
         this.#editor_had_focus = document.activeElement === this.#input;
     }
 
@@ -1822,6 +1822,9 @@ export class Editor {
 
     #undo(e: Event, force_enabled: boolean = false) {
         if(!this.#toggle_check.checked && !force_enabled) return;
+
+        if(document.activeElement !== this.#input) return;
+
         e.preventDefault();
         e.stopPropagation();
         if(this.#selection !== null) this.#selection.discard();
@@ -1841,6 +1844,9 @@ export class Editor {
 
     #redo(e: Event, force_enabled: boolean = false) {
         if(!this.#toggle_check.checked && !force_enabled) return;
+
+        if(document.activeElement !== this.#input) return;
+        
         e.preventDefault();
         e.stopPropagation();
 

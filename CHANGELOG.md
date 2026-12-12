@@ -1,4 +1,4 @@
 Ayy another bug fixed
 
-### Changes
--  You couldn't focus on the empty editor clicking at some specific positions
+### Bugs fixed
+-  The editor fully captured CTRL Z, Y shortcuts even when not focussed
