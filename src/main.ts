@@ -676,6 +676,8 @@ export class Editor {
         // Please say this never happens
         if(this.#last_parse.html === undefined) throw Error("[Infill]: whoops something went horribly wrong whilst parsing markdown. Please make an issue on github immediately.");
 
+        this.#last_parse.html = this.#last_parse.html.replaceAll('&nbsp;', '&nbsp;<wbr>');
+
         //console.log(this.#last_parse.html);
 
         // Sanatize html

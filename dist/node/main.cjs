@@ -764,6 +764,7 @@ var Editor = class {
     if (!hide_cursor) markdown_input = markdown_input.slice(0, cursor_pos) + "\uE003" + markdown_input.slice(cursor_pos);
     this.#last_parse = this.#parser.parse(markdown_input);
     if (this.#last_parse.html === void 0) throw Error("[Infill]: whoops something went horribly wrong whilst parsing markdown. Please make an issue on github immediately.");
+    this.#last_parse.html = this.#last_parse.html.replaceAll("&nbsp;", "&nbsp;<wbr>");
     let text = import_dompurify.default.sanitize(this.#last_parse.html);
     this.#text_display.innerHTML = text;
     import_prismjs2.default.highlightAllUnder(this.#wrapper);
@@ -1539,6 +1540,7 @@ var Editor = class {
   }
   #undo(e, force_enabled = false) {
     if (!this.#toggle_check.checked && !force_enabled) return;
+    if (document.activeElement !== this.#input) return;
     e.preventDefault();
     e.stopPropagation();
     if (this.#selection !== null) this.#selection.discard();
@@ -1552,6 +1554,7 @@ var Editor = class {
   }
   #redo(e, force_enabled = false) {
     if (!this.#toggle_check.checked && !force_enabled) return;
+    if (document.activeElement !== this.#input) return;
     e.preventDefault();
     e.stopPropagation();
     if (this.#history.redo_states.length < 1) return;

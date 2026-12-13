@@ -554,7 +554,7 @@
         cursor: text;
         user-select: none;
         overflow-y: auto;
-        overflow-x: hidden;
+        overflow-x: auto;
         scrollbar-width: thin;
         scrollbar-color: var(--infill-editor-scrollbar-thumb-color) var(--infill-editor-scrollbar-background-color);
         scroll-padding: 25%;
